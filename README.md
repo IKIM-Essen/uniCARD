@@ -38,13 +38,13 @@ python uniCARD.py \
 
 ### Arguments
 
-| Argument     | Description                                | Required |
-|--------------|--------------------------------------------|----------|
-| `--card`     | Path to `card.json`                        | ✅        |
-| `--uniref`   | Path to UniRef90 FASTA (can be `.gz`)      | ✅        |
-| `--outdir`   | Output directory for results               | ✅        |
-| `--cores`    | Number of CPU cores for parallel tasks     | ❌ (default: 4) |
-| `--batch`    | Number of sequences processed in a batch   | ❌ (default: 6000) |
+| Argument   | Description                              | Required          |
+| ---------- | ---------------------------------------- | ----------------- |
+| `--card`   | Path to `card.json`                      | ✅                 |
+| `--uniref` | Path to UniRef90 FASTA (can be `.gz`)    | ✅                 |
+| `--outdir` | Output directory for results             | ✅                 |
+| `--cores`  | Number of CPU cores for parallel tasks   | ❌ (default: 4)    |
+| `--batch`  | Number of sequences processed in a batch | ❌ (default: 6000) |
 
 ---
 
@@ -52,13 +52,13 @@ python uniCARD.py \
 
 All files are saved in `--outdir`:
 
-| File                        | Description                              |
-|-----------------------------|------------------------------------------|
-| `uniCARD.fasta.gz`          | Final deduplicated FASTA                 |
-| `uniCARD_md5_annotation.tsv`| MD5 hash → sequence description mapping |
-| `uniCARD_md5_seq.tsv`       | MD5 hash → sequence mapping              |
-| `md5_removed.tsv`           | Sequences filtered out as duplicates     |
-| `uniCARD.log`               | Checkpoint log to resume interrupted runs|
+| File                         | Description                               |
+| ---------------------------- | ----------------------------------------- |
+| `uniCARD.fasta.gz`           | Final deduplicated FASTA                  |
+| `uniCARD_md5_annotation.tsv` | MD5 hash → sequence description mapping   |
+| `uniCARD_md5_seq.tsv`        | MD5 hash → sequence mapping               |
+| `md5_removed.tsv`            | Sequences filtered out as duplicates      |
+| `uniCARD.log`                | Checkpoint log to resume interrupted runs |
 
 ---
 
