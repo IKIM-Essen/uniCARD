@@ -12,7 +12,7 @@ A fast and fault-tolerant Python tool for combining protein sequences from **CAR
 Install Python dependencies with [Conda](https://docs.conda.io):
 
 ```bash
-conda create -n unicard_env python=3.10 biopython
+conda create -n unicard_env biopython
 conda activate unicard_env
 ```
 

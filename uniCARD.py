@@ -55,6 +55,7 @@ def json_to_fasta(json_file, fasta_file, outdir):
         log_checkpoint(outdir, "json_to_fasta")
     except Exception as e:
         print(f"Error processing JSON file: {e}")
+        raise
 
 
 # Compute MD5 hash for a sequence record
@@ -104,6 +105,39 @@ def write_md5_tables_batch(
         log_checkpoint(workdir, step_name)
     except Exception as e:
         print(f"Error processing FASTA file: {e}")
+        raise
+
+
+def write_fasta_from_md5(
+    md5_annotation, md5_seq, output_path, outdir, chunk_size=500000
+):
+    if check_checkpoint(outdir, "write_final_fasta_gz"):
+        print("Skipping write_final_fasta_gz (already completed)")
+        return
+
+    try:
+        print("Loading annotation index...")
+        annotation_map = {}
+        with open(md5_annotation, "r") as annot_file:
+            for line in annot_file:
+                md5, desc = line.strip().split("\t", 1)
+                annotation_map[md5] = desc
+
+        print("Writing FASTA in chunks...")
+        with gzip.open(output_path, "wt") as out_fasta, open(md5_seq, "r") as seq_file:
+            for i, line in enumerate(seq_file):
+                md5, seq = line.strip().split("\t")
+                if md5 in annotation_map:
+                    out_fasta.write(f">{annotation_map[md5]}\n{seq}\n")
+
+                if (i + 1) % chunk_size == 0:
+                    print(f"  Processed {i + 1} sequences...")
+        log_checkpoint(outdir, "write_final_fasta_gz")
+        print("FASTA writing complete.")
+
+    except Exception as e:
+        print(f"Error processing FASTA file: {e}")
+        raise
 
 
 # Execute a shell command
@@ -117,6 +151,7 @@ def run_command(cmd, outdir, step_name):
         log_checkpoint(outdir, step_name)
     except subprocess.CalledProcessError as e:
         print(f"Command failed: {cmd}\nError: {e}")
+        raise
 
 
 def main():
@@ -181,6 +216,7 @@ def main():
         outdir,
         "concatenate_md5_annotation",
     )
+
     print("Removing intermediate MD5 annotation files...")
     run_command(
         f"rm {outdir}/md5_card_annotation.tsv {outdir}/md5_uniref_annotation.tsv",
@@ -194,6 +230,7 @@ def main():
         outdir,
         "concatenate_md5_sequence",
     )
+
     print("Removing intermediate MD5 sequence files...")
     run_command(
         f"rm {outdir}/md5_card_seq.tsv {outdir}/md5_uniref_seq.tsv",
@@ -231,11 +268,17 @@ def main():
     )
 
     print("Generating final FASTA file...")
-    run_command(
+    """run_command(
         f'awk \'NR==FNR {{map[$1] = substr($0, index($0,$2)); next}} $1 in map {{print ">" map[$1] "\\n" $2}}\' {md5_annotation} {md5_seq} | gzip > {unicard_fasta}',
         outdir,
         "write_final_fasta_gz",
-    )
+    )"""
+    write_fasta_from_md5(
+        md5_annotation, md5_seq, unicard_fasta, outdir
+    )  # , chunk_size=100000)
+
+    print("Compressing final MD5 files...")
+    run_command(f"gzip {md5_annotation} {md5_seq}", outdir, "compress_md5_files")
 
     print("Pipeline complete!")
 
