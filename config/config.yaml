@@ -1,0 +1,29 @@
+pepfile: config/pep/config.yaml
+
+## Please change to a name describing your project
+## All results can be found under results/project-name/
+project-name: "testing"
+#
+run-date: "2025-06-26"
+
+data-handling:
+  # path to store data within the workflow
+  data: data/
+  # path where databases and reference genomes are stored
+  resources: resources/
+
+### Handling of different databases
+kaiju:
+  download: https://kaiju-idx.s3.eu-central-1.amazonaws.com/2023/kaiju_db_refseq_nr_2023-06-17.tgz
+  fmi-file: kaiju_db/kaiju_db_refseq_nr.fmi
+
+# uniCARD diamond database file
+uniCARD:
+  fasta: uniCARD/uniCARD.fasta.gz
+  drugs-json: uniCARD/card_drugs_and_classes.json
+
+## string term used for formatting output tables
+tablular-config: '/>github<\/a>/a \\t\t\t</li>\n\t\t\t<li class="nav-item"> \n\t\t\t\t<a class="nav-link" href="#">'
+
+# If testing set true
+testing: False

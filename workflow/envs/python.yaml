@@ -1,0 +1,6 @@
+channels:
+  - conda-forge
+  - bioconda
+  - anaconda
+dependencies:
+  - pandas = 2.3.0
