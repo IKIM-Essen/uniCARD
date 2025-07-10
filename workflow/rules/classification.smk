@@ -67,15 +67,32 @@ rule kaiju2krona:
         "ktImportText -o {output.html} {output.krona}) > {log} 2>&1"
 
 
-rule extract_assembly_header:
+rule extract_assembly_headers:
     input:
         assembly=get_local_assemblies,
     output:
-        txt="results/{project}/contig_classification/{sample}/headers.txt",
+        headers="results/{project}/contig_classification/{sample}/headers.txt",
     threads: 10
     log:
         "logs/{project}/contig_classification/{sample}_header.log",
     conda:
         "../envs/unix.yaml"
     shell:
-        "(zgrep '>' {input.assembly} > {output.txt}) > {log} 2>&1"
+        "(zgrep '>' {input.assembly} > {output.headers}) > {log} 2>&1"
+
+
+rule contig_classification:
+    input:
+        out=rules.run_kaiju.output.report,
+        genus="results/{project}/contig_classification/{sample}/kaiju_genus_abundance.tsv",
+        species="results/{project}/contig_classification/{sample}/kaiju_species_abundance.tsv",
+        headers=rules.extract_assembly_headers.output.headers,
+    output:
+        csv="results/{project}/contig_classification/{sample}/{sample}_classified_contigs.csv",
+    log:
+        "logs/{project}/contig_classification/{sample}_classified_contigs.log",
+    threads: 5
+    conda:
+        "../envs/python.yaml"
+    script:
+        "../scripts/contig_classification.py"

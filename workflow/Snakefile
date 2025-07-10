@@ -21,30 +21,18 @@ include: "rules/analysis.smk"
 
 rule all:
     input:
-        # read classification output
-        expand(
-            "results/{project}/contig_classification/{sample}/kaiju_{level}_abundance.tsv",
-            project=get_project(),
-            sample=get_samples(),
-            level=["species", "genus"],
-        ),
         expand(
             "results/{project}/contig_classification/{sample}/{sample}_kaiju.out.html",
             project=get_project(),
             sample=get_samples(),
         ),
         expand(
-            "results/{project}/contig_classification/{sample}/headers.txt",
-            project=get_project(),
-            sample=get_samples(),
-        ),
-        expand(
-            "results/{project}/uniCARD/{sample}_besthit.csv",
-            project=get_project(),
-            sample=get_samples(),
-        ),
-        expand(
             "results/{project}/uniCARD/{sample}_out.tsv.gz",
+            project=get_project(),
+            sample=get_samples(),
+        ),
+        expand(
+            "results/{project}/resistance_class_abundance_all_possible.csv",
             project=get_project(),
             sample=get_samples(),
         ),

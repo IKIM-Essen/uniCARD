@@ -94,24 +94,3 @@ merged_df = pd.merge(df_bests, card_df, on="ARO_ID", how="left")
 
 # Write besthits to output file
 merged_df.to_csv(besthit_out, index=False)
-
-
-""" TODO
-## Write drug classes and ARO names abundance:
-# Split semicolon-separated values into lists
-card_df["classes"] = card_df["classes"].str.split("; ")
-
-
-card_df["antibiotics"] = card_df["antibiotics"].str.split("; ")
-
-# Flatten and get unique values
-all_classes = pd.Series(
-    [item for sublist in card_df["classes"].dropna() for item in sublist]
-).unique()
-all_classes.sort()
-all_antibiotics = pd.Series(
-    [item for sublist in card_df["antibiotics"].dropna() for item in sublist if item]
-).unique()
-all_aros = df_ccard_dfard["ARO_name"].unique()
-all_aros.sort()
-"""

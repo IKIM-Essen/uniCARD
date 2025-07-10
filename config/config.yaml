@@ -4,7 +4,7 @@ pepfile: config/pep/config.yaml
 ## All results can be found under results/project-name/
 project-name: "testing"
 #
-run-date: "2025-06-26"
+run-date: "2025-07-07"
 
 data-handling:
   # path to store data within the workflow
@@ -14,7 +14,7 @@ data-handling:
 
 ### Handling of different databases
 kaiju:
-  download: https://kaiju-idx.s3.eu-central-1.amazonaws.com/2023/kaiju_db_refseq_nr_2023-06-17.tgz
+  download: https://kaiju-idx.s3.eu-central-1.amazonaws.com/2024/kaiju_db_refseq_nr_2024-08-13.tgz
   fmi-file: kaiju_db/kaiju_db_refseq_nr.fmi
 
 # uniCARD diamond database file
