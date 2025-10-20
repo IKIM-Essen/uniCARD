@@ -55,6 +55,7 @@ agg_dict.update(
     {c: "sum" for c in all_classes}  # was max before
 )  # "sum" counts how many times the class appears
 
+
 class_abundance_df = (
     df_besthit_for_classes.groupby("contig").agg(agg_dict).reset_index()
 )
