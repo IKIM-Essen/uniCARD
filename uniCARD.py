@@ -7,6 +7,102 @@ import subprocess
 import multiprocessing
 import os
 
+AMINO_ACIDS = "ACDEFGHIKLMNPQRSTVWY"
+VARIANT_MODEL_TYPES = [
+    "protein variant model",
+    "fungal protein variant model",
+    "protein overexpression model",
+]
+HOMOLOG_MODEL_TYPES = [
+    "protein homolog model",
+    "fungal protein homolog model",
+]
+MUTATION_TYPES = ["single resistance variant", "multiple resistance variants"]
+
+
+# function for sequence alteration of CARD variants
+def generate_single_mutants(sequence, snp, mutation_type, aro, problem_aros):
+    """
+    If mutation_type == 'single resistance variant': behaves as before (single mutation, supports 'Var')
+    If mutation_type == 'multiple resistance variants': applies multiple SNPs (comma-separated) to the same sequence
+    """
+    variants = {}
+    seq_list = list(sequence)
+
+    # skip mutations starting with '-'
+    if snp.find("-") >= 0:
+        if aro not in problem_aros:
+            problem_aros.append(aro)
+        return variants
+
+    # === CASE 1: AA (same as before) ===
+    if mutation_type == "single resistance variant":
+        ref = snp[0]
+        pos = int("".join(filter(str.isdigit, snp))) - 1  # extract numeric position
+
+        # don't continue when the sequence doesn't have the mutation position
+        if pos >= len(seq_list):
+            if aro not in problem_aros:
+                problem_aros.append(aro)
+            return variants
+
+        # don't continue if the AA at mutation position is not as expected
+        if seq_list[pos] != ref:
+            if aro not in problem_aros:
+                problem_aros.append(aro)
+
+            return variants
+
+        if "Var" in snp:
+            # Generate all possible substitutions except the reference
+            for aa in AMINO_ACIDS:
+                if aa != ref:
+                    label = f"Var_{ref}{pos+1}{aa}"
+                    mutant = seq_list.copy()
+                    mutant[pos] = aa
+                    variants[label] = "".join(mutant)
+        else:
+            alt = snp[-1]
+            label = snp
+            mutant = seq_list.copy()
+            mutant[pos] = alt
+            variants[label] = "".join(mutant)
+
+    # === CASE 2: BB (multi-mutation) ===
+    elif mutation_type == "multiple resistance variants":
+        # e.g. snp = "A15V,I144V,M66I"
+        snp_list = [s.strip() for s in snp.split(",") if s.strip()]
+        mutant_seq = seq_list.copy()
+
+        for s in snp_list:
+            ref = s[0]
+            pos = int("".join(filter(str.isdigit, s))) - 1
+            alt = s[-1]
+
+            # don't continue when the sequence doesn't have the mutation position
+            if pos >= len(mutant_seq):
+                if aro not in problem_aros:
+                    problem_aros.append(aro)
+                return variants
+
+            # don't continue if the AA at mutation position is not as expected
+            if mutant_seq[pos] != ref:
+                if aro not in problem_aros:
+                    problem_aros.append(aro)
+                return variants
+
+            mutant_seq[pos] = alt
+
+        label = snp.replace(",", "_")
+        variants[label] = "".join(mutant_seq)
+
+    else:
+        raise ValueError(
+            f"Unknown case mutation_type='{mutation_type}' (expected 'single resistance variant' or 'multiple resistance variants')"
+        )
+
+    return variants
+
 
 # Logs a completed step in the checkpoint file
 def log_checkpoint(outdir, step):
@@ -31,27 +127,123 @@ def json_to_fasta(json_file, fasta_file, outdir):
         return
 
     try:
+        # Load json data
         with open(json_file, "r") as f:
             data = json.load(f)
+
+        # control counts
+        all_card_entries = 0
+        variant_counter = 0
+        homolog_counter = 0
+        # counts number of altered sequences written to fasta
+        altered_seqs_counter = 0
+        # saves if no altered sequence is written for this ARO
+        non_altered_aros = []
+        problem_aros = []
 
         with open(fasta_file, "w") as f:
             for entry in data.values():
                 if isinstance(entry, str):  # Skip metadata entries
                     continue
 
+                # counts number of entries in card.json
+                all_card_entries += 1
+
                 aro_accession = entry.get("ARO_accession")
                 aro_name = entry.get("ARO_name")
                 sequences = entry.get("model_sequences", {}).get("sequence", {})
+                model_type = entry.get("model_type")
 
-                for seq_id, seq_data in sequences.items():
-                    protein_info = seq_data.get("protein_sequence", {})
-                    protein_accession = protein_info.get("accession", "UNKNOWN")
-                    protein_sequence = protein_info.get("sequence", "")
+                # for protein variant models
+                if model_type in VARIANT_MODEL_TYPES:
 
-                    if protein_sequence:
-                        f.write(
-                            f">CARD:{aro_accession} {aro_name} {protein_accession}\n{protein_sequence}\n"
-                        )
+                    for seq_id, seq_data in sequences.items():
+
+                        protein_info = seq_data.get("protein_sequence", {})
+                        protein_accession = protein_info.get("accession", "UNKNOWN")
+                        protein_sequence = protein_info.get("sequence", "")
+
+                        # if there is a protein sequence
+                        if protein_sequence:
+                            # counts number of entries in variant model types with
+                            variant_counter += 1
+                            non_altered_aros.append(aro_accession)
+                            # special case, where wild-type & altered sequences get into DB
+                            if model_type == "protein overexpression model":
+                                f.write(
+                                    f">CARD:{aro_accession} {aro_name} {protein_accession}\n{protein_sequence}\n"
+                                )
+                            # wild-type sequence with different start of ID
+                            else:
+                                f.write(
+                                    f">CARD_WT:{aro_accession} {aro_name} {protein_accession}\n{protein_sequence}\n"
+                                )
+
+                            mutation_variants = entry.get("model_param", {})
+
+                            for mutation_variant in mutation_variants.values():
+
+                                # extract param type of mutation, to handle differently
+                                param_type = mutation_variant.get("param_type", {})
+
+                                if param_type in MUTATION_TYPES:
+                                    snps = mutation_variant.get("param_value", {})
+                                    for snp in snps.values():
+
+                                        alt_protein_seqs = generate_single_mutants(
+                                            protein_sequence,
+                                            snp,
+                                            param_type,
+                                            aro_accession,
+                                            problem_aros,
+                                        )
+                                        # True if the dictionary is not empty
+                                        if alt_protein_seqs:
+                                            for alt_protein_label in alt_protein_seqs:
+
+                                                alt_protein_seq = alt_protein_seqs[
+                                                    alt_protein_label
+                                                ]
+                                                f.write(
+                                                    f">CARD:{aro_accession}_snp_{alt_protein_label} {aro_name} mutated_sequence_of:{protein_accession}\n{alt_protein_seq}\n"
+                                                )
+                                                altered_seqs_counter += 1
+
+                                            # remove ARO from a list if an altered sequence was written
+                                            if aro_accession in non_altered_aros:
+                                                non_altered_aros.remove(aro_accession)
+
+                # for protein homolog models
+                elif model_type in HOMOLOG_MODEL_TYPES:
+                    homolog_counter += 1
+
+                    for seq_id, seq_data in sequences.items():
+
+                        protein_info = seq_data.get("protein_sequence", {})
+                        protein_accession = protein_info.get("accession", "UNKNOWN")
+                        protein_sequence = protein_info.get("sequence", "")
+
+                        if protein_sequence:
+                            f.write(
+                                f">CARD:{aro_accession} {aro_name} {protein_accession}\n{protein_sequence}\n"
+                            )
+
+        # Print some key numbers
+        print(f"Number of all CARD entries: {all_card_entries}")
+        print(f"Number of variant AROs: {variant_counter}")
+        print(f"Number of homolog AROs: {homolog_counter}")
+
+        print(f"Number of altered sequences written to fasta: {altered_seqs_counter}")
+        print(
+            f"Number of AROs with problems during variant constructions: {len(problem_aros)}"
+        )
+        print(
+            f"{len(non_altered_aros)} AROs without written alterations: {non_altered_aros}"
+        )
+        print(
+            f"Number of AROs in uniCARD: {homolog_counter+variant_counter-len(non_altered_aros)}"
+        )
+
         log_checkpoint(outdir, "json_to_fasta")
     except Exception as e:
         print(f"Error processing JSON file: {e}")

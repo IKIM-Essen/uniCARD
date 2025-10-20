@@ -4,7 +4,7 @@ pepfile: config/pep/config.yaml
 ## All results can be found under results/project-name/
 project-name: "testing"
 #
-run-date: "2025-07-07"
+run-date: "2025-10-15"
 
 data-handling:
   # path to store data within the workflow
