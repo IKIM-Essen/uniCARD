@@ -52,8 +52,9 @@ for c in all_classes:
 # Step 3: Group by contig
 agg_dict = {"ARO_ID": "count"}
 agg_dict.update(
-    {c: "max" for c in all_classes}
-)  # max = 1 if any gene on contig has that class
+    {c: "sum" for c in all_classes}  # was max before
+)  # "sum" counts how many times the class appears
+
 
 class_abundance_df = (
     df_besthit_for_classes.groupby("contig").agg(agg_dict).reset_index()
@@ -69,7 +70,7 @@ aro_matrix = df_besthit.pivot_table(
     index="contig",
     columns="ARO_name",
     values="present",
-    aggfunc="max",
+    aggfunc="sum",  # <-- changed from "max" to "sum"
     fill_value=0,
 )
 
