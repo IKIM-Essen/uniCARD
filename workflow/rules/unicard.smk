@@ -6,7 +6,6 @@ rule uniCARD_makeDB:
         db=get_uniCARD_db(),
     output:
         dmdb=f"{DB_NAME}.dmnd",
-        #dmdb=touch("results/uniCARD_makeDB.done"),
     params:
         filename=lambda wildcards, input: Path(input.db).name,
         filename_wo_ext=Path(DB_NAME).name,
