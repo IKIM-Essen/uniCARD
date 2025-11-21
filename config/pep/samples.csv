@@ -1,3 +1,3 @@
-sample_name,assembly,proteins
-sample1,/path/to/contigs/sample1_final.contigs.fa.gz,/path/to/proteins/sample1_proteins.faa
-sample2,/path/to/contigs/sample2_final.contigs.fa.gz,/path/to/proteins/sample2_proteins.faa
+sample_name,proteins,assembly
+sample1,/path/to/proteins/sample1_proteins.faa.gz,/path/to/contigs/sample1_final.contigs.fa.gz
+sample2,/path/to/proteins/sample2_proteins.faa.gz,/path/to/contigs/sample2_final.contigs.fa.gz

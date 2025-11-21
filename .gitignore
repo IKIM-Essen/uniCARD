@@ -3,6 +3,7 @@
 !LICENSE
 !README.md
 !uniCARD.py
+!uniCARD_filtering.py
 !workflow
 !workflow/*
 !workflow/envs/*

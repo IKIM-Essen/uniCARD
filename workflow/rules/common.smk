@@ -4,12 +4,8 @@ import os
 configfile: "config/config.yaml"
 
 
-def get_data_path():
-    return config["data-handling"]["data"]
-
-
 def get_resource_path():
-    return config["data-handling"]["resources"]
+    return config["resources-folder"]
 
 
 def get_project():
@@ -20,35 +16,34 @@ def get_samples():
     return list(pep.sample_table["sample_name"].values)
 
 
-# for copying
-"""
-def get_assemblies(wildcards):
-    file_r1 = pep.sample_table.loc[wildcards.sample]["fq1"]
-    folder = str(Path(file_r1).parent)
-    filename_r1 = Path(file_r1).name
-    filename_r2 = Path(pep.sample_table.loc[wildcards.sample]["fq2"]).name
-    return [folder, filename_r1, filename_r2]
-"""
+def get_assembly(wildcards):
+    return pep.sample_table.loc[wildcards.sample]["assembly"]
 
 
-def get_local_assemblies(wildcards):
-    path = get_data_path()
-    return "{data}{{project}}/{{sample}}_final.contigs.fa.gz".format(data=path)
-
-
-def get_local_proteins(wildcards):
-    path = get_data_path()
-    return "{data}{{project}}/{{sample}}_proteins.faa".format(data=path)
+def get_proteins(wildcards):
+    return pep.sample_table.loc[wildcards.sample]["proteins"]
 
 
 def get_uniCARD_db():
-    file = "{}{}".format(get_resource_path(), config["uniCARD"]["fasta"])
-    return file
+    # file = "{}{}".format(get_resource_path(), config["uniCARD"]["fasta"])
+    # return file
+    return config["uniCARD"]["fasta"]
 
 
-def get_CARD_drugs():
-    file = "{}{}".format(get_resource_path(), config["uniCARD"]["drugs-json"])
-    return file
+def get_uniCARD_db_wo_ext():
+    db_file = config["uniCARD"]["fasta"]
+    db_wo_ext = str(Path(db_file).with_suffix("").with_suffix(""))
+    return db_wo_ext
+
+
+def get_CARD_hierarchy():
+    # file = "{}{}".format(get_resource_path(), config["uniCARD"]["hierarchy-json"])
+    # return file
+    return config["uniCARD"]["hierarchy-json"]
+
+
+def get_uniCARD_filter():
+    return config["uniCARD"]["filter-window"]
 
 
 def get_kaiju_files():

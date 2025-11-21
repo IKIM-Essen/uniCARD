@@ -8,6 +8,8 @@ import multiprocessing
 import os
 
 AMINO_ACIDS = "ACDEFGHIKLMNPQRSTVWY"
+
+# CARD models supported by UniCARD
 VARIANT_MODEL_TYPES = [
     "protein variant model",
     "fungal protein variant model",
@@ -17,6 +19,7 @@ HOMOLOG_MODEL_TYPES = [
     "protein homolog model",
     "fungal protein homolog model",
 ]
+# Mutation types supported by UniCARD
 MUTATION_TYPES = ["single resistance variant", "multiple resistance variants"]
 
 
@@ -250,6 +253,77 @@ def json_to_fasta(json_file, fasta_file, outdir):
         raise
 
 
+# write CARDs drug and drug classes to json file
+# file is used to combine associated drugs and classes with ARGs
+def write_card_hierarchy(card_json, outdir):
+
+    if check_checkpoint(outdir, "write_card_hierarchy"):
+        print("Skipping write_card_hierarchy (already completed)")
+        return
+
+    try:
+        # Load your JSON file
+        with open(card_json, "r") as f:
+            data = json.load(f)
+
+        card_version = data["_version"]
+        # Path to store output final drugs and classes JSON
+        classes_json_out = f"{outdir}/CARD_hierarchy_v{card_version}.json"
+
+        # This will store the output
+        json_output_dict = {}
+
+        # Go through each model
+        for model_id, model_data in data.items():
+            output_per_aro = {}
+
+            if type(model_data) == str:
+                continue
+
+            aro_accession = model_data.get("ARO_accession")
+            categories = model_data.get("ARO_category", {})
+
+            # Collect 'category_aro_name' where 'category_aro_class_name' == 'Drug Class'
+            antibiotic_classes = [
+                cat_data["category_aro_name"]
+                for cat_data in categories.values()
+                if cat_data.get("category_aro_class_name") == "Drug Class"
+            ]
+            # Sort alphabetically
+            antibiotic_classes.sort()
+            # Join into a single string separated by '; '
+            antibiotic_classes_str = "; ".join(antibiotic_classes)
+            output_per_aro["classes"] = antibiotic_classes_str
+
+            # Collect 'category_aro_name' where 'category_aro_class_name' == 'Antibiotic'
+            antibiotics = [
+                cat_data["category_aro_name"]
+                for cat_data in categories.values()
+                if cat_data.get("category_aro_class_name") == "Antibiotic"
+            ]
+            # Sort alphabetically
+            antibiotics.sort()
+            # Join into a single string separated by '; '
+            antibiotics_str = "; ".join(antibiotics)
+            output_per_aro["antibiotics"] = antibiotics_str
+
+            output_per_aro["ARO_name"] = model_data.get("ARO_name")
+
+            # Save to output dict
+            if aro_accession:
+                json_output_dict[aro_accession] = output_per_aro
+
+        # Write the result to a new JSON file
+        with open(classes_json_out, "w") as f:
+            json.dump(json_output_dict, f, indent=2)
+
+        log_checkpoint(outdir, "write_card_hierarchy")
+
+    except Exception as e:
+        print(f"Error processing CARD JSON file: {e}")
+        raise
+
+
 # Compute MD5 hash for a sequence record
 def compute_md5(record):
     return (
@@ -347,10 +421,12 @@ def run_command(cmd, outdir, step_name):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Process UniRef and CARD databases")
-    parser.add_argument("--card", required=True, help="Path to CARD json file")
+    parser = argparse.ArgumentParser(
+        description="Process UniRef and CARD to create UniCARD database"
+    )
+    parser.add_argument("--card", required=True, help="Path to CARDs card.json file")
     parser.add_argument(
-        "--uniref", required=True, help="Path to uniref fasta file, may be gz"
+        "--uniref", required=True, help="Path to UniRef90 fasta file, may be gz"
     )
     parser.add_argument("--outdir", required=True, help="Output directory")
     parser.add_argument(
@@ -380,6 +456,9 @@ def main():
     print("Generating CARD FASTA file...")
     run_command(f"mkdir -p {outdir}", outdir, "create output directory")
     json_to_fasta(card_json, f"{outdir}/card.fasta", outdir)
+
+    print("Generating CARDs hierarchy json file...")
+    write_card_hierarchy(card_json, outdir)
 
     print("Computing MD5 hashes...")
     write_md5_tables_batch(
@@ -460,14 +539,7 @@ def main():
     )
 
     print("Generating final FASTA file...")
-    """run_command(
-        f'awk \'NR==FNR {{map[$1] = substr($0, index($0,$2)); next}} $1 in map {{print ">" map[$1] "\\n" $2}}\' {md5_annotation} {md5_seq} | gzip > {unicard_fasta}',
-        outdir,
-        "write_final_fasta_gz",
-    )"""
-    write_fasta_from_md5(
-        md5_annotation, md5_seq, unicard_fasta, outdir
-    )  # , chunk_size=100000)
+    write_fasta_from_md5(md5_annotation, md5_seq, unicard_fasta, outdir)
 
     print("Compressing final MD5 files...")
     run_command(f"gzip {md5_annotation} {md5_seq}", outdir, "compress_md5_files")

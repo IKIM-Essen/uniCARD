@@ -17,7 +17,7 @@ rule download_kaiju:
 rule run_kaiju:
     input:
         db_files=get_kaiju_files(),
-        assembly=get_local_assemblies,
+        assembly=get_assembly,
     output:
         report="results/{project}/contig_classification/{sample}/kaiju.out",
     threads: 60
@@ -54,7 +54,7 @@ rule kaiju2krona:
         report=rules.run_kaiju.output.report,
     output:
         krona=temp(
-            "results/{project}/output/classification/reads/{sample}/kaiju.out.krona"
+            "results/{project}/contig_classification/{sample}/kaiju.out.krona"
         ),
         html="results/{project}/contig_classification/{sample}/{sample}_kaiju.out.html",
     log:
@@ -69,7 +69,7 @@ rule kaiju2krona:
 
 rule extract_assembly_headers:
     input:
-        assembly=get_local_assemblies,
+        assembly=get_assembly,
     output:
         headers="results/{project}/contig_classification/{sample}/headers.txt",
     threads: 10

@@ -5,7 +5,7 @@
 
 from snakemake.utils import min_version
 
-min_version("6.3.0")
+min_version("9.0.0")
 
 
 configfile: "config/config.yaml"
@@ -15,24 +15,38 @@ pepfile: config["pepfile"]
 
 
 include: "rules/common.smk"
-include: "rules/classification.smk"
-include: "rules/analysis.smk"
+include: "rules/unicard.smk"
 
 
-rule all:
-    input:
-        expand(
-            "results/{project}/contig_classification/{sample}/{sample}_kaiju.out.html",
-            project=get_project(),
-            sample=get_samples(),
-        ),
-        expand(
-            "results/{project}/uniCARD/{sample}_out.tsv.gz",
-            project=get_project(),
-            sample=get_samples(),
-        ),
-        expand(
-            "results/{project}/resistance_class_abundance_all_possible.csv",
-            project=get_project(),
-            sample=get_samples(),
-        ),
+if config["do-contig-classification"]:
+
+    include: "rules/classification.smk"
+    include: "rules/analysis.smk"
+
+    rule all:
+        input:
+            expand(
+                "results/{project}/uniCARD/{sample}.csv",
+                project=get_project(),
+                sample=get_samples(),
+            ),
+            expand(
+                "results/{project}/resistance_class_abundance_all_possible.csv",
+                project=get_project(),
+                sample=get_samples(),
+            ),
+            expand(
+                "results/{project}/contig_classification/{sample}/{sample}_kaiju.out.html",
+                project=get_project(),
+                sample=get_samples(),
+            ),
+
+else:
+
+    rule all:
+        input:
+            expand(
+                "results/{project}/uniCARD/{sample}.csv",
+                project=get_project(),
+                sample=get_samples(),
+            ),
