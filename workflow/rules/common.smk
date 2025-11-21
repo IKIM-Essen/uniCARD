@@ -25,8 +25,6 @@ def get_proteins(wildcards):
 
 
 def get_uniCARD_db():
-    # file = "{}{}".format(get_resource_path(), config["uniCARD"]["fasta"])
-    # return file
     return config["uniCARD"]["fasta"]
 
 
@@ -37,8 +35,6 @@ def get_uniCARD_db_wo_ext():
 
 
 def get_CARD_hierarchy():
-    # file = "{}{}".format(get_resource_path(), config["uniCARD"]["hierarchy-json"])
-    # return file
     return config["uniCARD"]["hierarchy-json"]
 
 
