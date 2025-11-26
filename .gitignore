@@ -3,4 +3,16 @@
 !LICENSE
 !README.md
 !uniCARD.py
-!filter_diamond.ipynb
+!uniCARD_filtering.py
+!workflow
+!workflow/*
+!workflow/envs/*
+!workflow/report/*
+!workflow/rules/*
+!workflow/scripts/*
+!config
+!config/REAMDE.md
+!config/config.yaml
+!config/pep
+!config/pep/config.yaml
+!config/pep/samples.csv
