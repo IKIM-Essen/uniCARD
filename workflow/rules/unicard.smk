@@ -6,7 +6,6 @@ rule uniCARD_makeDB:
         db=get_uniCARD_db(),
     output:
         dmdb=f"{DB_NAME}.dmnd",
-        #dmdb=touch("results/uniCARD_makeDB.done"),
     params:
         filename=lambda wildcards, input: Path(input.db).name,
         filename_wo_ext=Path(DB_NAME).name,
@@ -32,8 +31,6 @@ rule uniCARD_run:
     log:
         "logs/{project}/uniCARD/{sample}.log",
     threads: 60
-    # ensure priority over potential contig classification
-    priority: 1
     # to ensure only one of these commands are run at the same time
     resources:
         heavy=1,

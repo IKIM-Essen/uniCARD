@@ -4,15 +4,7 @@ pepfile: config/pep/config.yaml
 ## All results can be found under results/$project-name/
 project-name: "testing"
 
-# Please set $do-contig-classification to True if you want to
-# combine ARG information with contig classifications
-do-contig-classification: True
-
-# path where databases are stored
-resources-folder: resources/
-
-### Handling of different databases
-# uniCARD diamond database files are expected inside $resources-folder
+# uniCARD diamond database files
 uniCARD:
   # path to UniCARD fasta.gz file
   fasta: resources/uniCARD/uniCARD.fasta.gz
@@ -20,9 +12,3 @@ uniCARD:
   hierarchy-json: resources/uniCARD/CARD_hierarchy_v4.0.0.json
   # filter window for filtering UniCARD results, default: 1%
   filter-window: 0.01
-
-## if do-contig-classification set to True
-# kaiju database for classification of contigs
-kaiju:
-  download: https://kaiju-idx.s3.eu-central-1.amazonaws.com/2024/kaiju_db_refseq_nr_2024-08-13.tgz
-  fmi-file: kaiju_db/kaiju_db_refseq_nr.fmi

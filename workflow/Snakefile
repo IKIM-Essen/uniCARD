@@ -18,35 +18,10 @@ include: "rules/common.smk"
 include: "rules/unicard.smk"
 
 
-if config["do-contig-classification"]:
-
-    include: "rules/classification.smk"
-    include: "rules/analysis.smk"
-
-    rule all:
-        input:
-            expand(
-                "results/{project}/uniCARD/{sample}.csv",
-                project=get_project(),
-                sample=get_samples(),
-            ),
-            expand(
-                "results/{project}/resistance_class_abundance_all_possible.csv",
-                project=get_project(),
-                sample=get_samples(),
-            ),
-            expand(
-                "results/{project}/contig_classification/{sample}/{sample}_kaiju.out.html",
-                project=get_project(),
-                sample=get_samples(),
-            ),
-
-else:
-
-    rule all:
-        input:
-            expand(
-                "results/{project}/uniCARD/{sample}.csv",
-                project=get_project(),
-                sample=get_samples(),
-            ),
+rule all:
+    input:
+        expand(
+            "results/{project}/uniCARD/{sample}.csv",
+            project=get_project(),
+            sample=get_samples(),
+        ),

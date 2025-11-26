@@ -108,7 +108,7 @@ After creation the UniCARD database can be used for the annotation of ARGs in pr
 
 ### 2B. UniCARDs Analysis Snakemake Pipeline
 
-Instead of manually completing the steps outlined under xx you can also execute the [Snakemake](https://snakemake.github.io/) workflow integrated in this repository.
+Instead of manually completing the steps outlined under [2A.](#2a-application-of-unicard-for-arg-identification) you can also execute the [Snakemake](https://snakemake.github.io/) workflow integrated in this repository.
 1. Create and activate snakemake environment
    ```bash
     conda create -c conda-forge -c bioconda -n snakemake snakemake
@@ -116,14 +116,10 @@ Instead of manually completing the steps outlined under xx you can also execute 
     ```
 2. Configure workflow in `config/config.yaml`
     a. Specify a project name
-    b. Set if you want to do an extra classification of contigs additionally to ARG identification
     c. Specify the paths to your UniCARD database files
 3. Specify samples in `config/pep/samples.csv`:
-    a. Sample ID and a gzipped file with protein sequences are required.
-        Please make sure that you don't forget the comma at the end.
-        `sample1,/path/to/proteins/sample1_proteins.faa.gz,`
-    b. If you chose to do additional contig classification, please also specify an assembly file
-        `sample1,/path/to/proteins/sample1_proteins.faa.gz,/path/to/assembly/sample1_final.contigs.fa.gz`
+    a. Sample ID and a path to a gzipped file with protein sequences are required.
+        `sample1,/path/to/proteins/sample1_proteins.faa.gz`
 4. Execute the workflow
     a. To test the workflow you can start with a dry run by adding `--dry-run`
     b. Please specify the number of cores $N to use

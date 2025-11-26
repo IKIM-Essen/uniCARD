@@ -1,3 +1,3 @@
-sample_name,proteins,assembly
-sample1,/path/to/proteins/sample1_proteins.faa.gz,/path/to/contigs/sample1_final.contigs.fa.gz
-sample2,/path/to/proteins/sample2_proteins.faa.gz,/path/to/contigs/sample2_final.contigs.fa.gz
+sample_name,proteins
+WWKL2423_test,/groups/ds/unicard/pipeline/test_data/WWKL2423_test.faa.gz
+WWLD2404_test,/groups/ds/unicard/pipeline/test_data/WWLD2404_test_proteins.faa.gz
