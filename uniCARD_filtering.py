@@ -108,9 +108,9 @@ def write_filtered_ARGs(card_classes, unicard_in, outfile, filter_window):
         df_bests = pd.concat([df_bests, filtered_card_df])
 
         # Adding contig column
-        df_bests.insert(
-            1, "contig", df_top10["query"].map(lambda x: x.rsplit("_", 1)[0])
-        )
+        # df_bests.insert(
+        #    1, "contig", df_top10["query"].map(lambda x: x.rsplit("_", 1)[0])
+        # )
         # extract ARO_ID, for variants it's eg 'CARD:3003394_snp_R123S'
         df_bests.insert(
             3,
@@ -151,7 +151,7 @@ def main():
         "--filter_window",
         type=float,
         default=0.01,
-        help="Percent window for filtering (default 0.01 (1%))",
+        help="Percent window for filtering (default 0.01 (1%%))",
     )
 
     args = parser.parse_args()
