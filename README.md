@@ -36,10 +36,7 @@ Please obtain a copy of this workflow by [cloning](https://docs.github.com/en/re
 You can create a UniCARD database with your desired CARD and UniRef90 version. Please download the original databases before creating UniCARD (see [download database section](#database-downloads))
 
 ```bash
-python uniCARD.py \
-    --card /path/to/card.json \
-    --uniref /path/to/uniref90.fasta.gz \
-    --outdir /output/folder/
+python uniCARD.py --card /path/to/card.json --uniref /path/to/uniref90.fasta.gz --outdir /output/folder/
 ```
 
 #### Arguments
@@ -83,26 +80,37 @@ After creation the UniCARD database can be used for the annotation of ARGs in pr
     conda create -n unicard_filter diamond pandas
     conda activate unicard_filter
     ```
-2. Make DIAMOND database for UniCARD fasta file:
+2. Make DIAMOND database for UniCARD fasta file (More details in [DIAMONDs documentation](https://github.com/bbuchfink/diamond/wiki)):
    `diamond makedb --in /path/to/uniCARD.fasta.gz -d /path/to/diamond/uniCARD`
-3. Run DIAMOND in blastp mode:
-   `diamond blastp -q /path/to/genome/proteins.faa -d /path/to/diamond/uniCARD -o /path/to/output.tsv`
+3. Run DIAMOND in blastp mode (More details in [DIAMONDs documentation](https://github.com/bbuchfink/diamond/wiki)):
+   Please make sure that the output folder already exists.
+   `diamond blastp -q /path/to/genome/proteins.faa.gz -d /path/to/diamond/uniCARD.dmnd -o /path/to/output.tsv`
 4. Run UniCARDs filtering script for final list of ARGs:
     ```bash
-    python uniCARD_filtering.py \
-        --infile /path/to/diamond/output.tsv \
-        --card_classes /path/to/CARD_hierarchy_v{card_version}.json \
-        --outfile /path/to/output/file.csv
+    python uniCARD_filtering.py --infile /path/to/diamond/output.tsv --card_hierarchy /path/to/CARD_hierarchy_v{card_version}.json --outfile /path/to/output/file.csv
     ```
 
-#### Arguments
+#### Arguments of `uniCARD_filtering.py`
 
 | Argument           | Description                                       | Required          |
 | ------------------ | ------------------------------------------------- | ----------------- |
 | `--infile`         | Path to UniCARD DIAMOND output tsv (can be `.gz`) | ✅                 |
 | `--card_hierarchy` | Path to CARDs hierarchy json file                 | ✅                 |
 | `--outfile`        | Output csv file to store final list of ARGs       | ✅                 |
-| `--filter_window`  | Percent window used for filtering                 | ❌ (default: 0.01) |
+| `--filter_window`  | Percent window used for filtering, default 1%     | ❌ (default: 0.01) |
+
+#### Output of `uniCARD_filtering.py`
+
+The resulting csv file of your ARG identification contains the following 16 fields (12 from standard DIAMOND output):
+```
+query,target,ARO_ID,%identity,length,#mismatches,#gaps,query_start,query_end,target_start,target_end,evalue,bitscore,classes,antibiotics,ARO_name
+```
+
+Additional information from CARD's hierarchy:
+1. ARO_ID: ARO accession as CARD identifier
+2. classes: semicolon-separated list of all associated antibiotic drug classes, e.g.: `aminocoumarin antibiotic; aminoglycoside antibiotic`
+3. antibiotics: semicolon-separated list of associated antibiotics, e.g.: `amikacin; gentamicin; neomycin`
+4. ARO_name: ARO name of ARG
 
 ---
 
@@ -126,6 +134,17 @@ Instead of manually completing the steps outlined under [2A.](#2a-application-of
     ```bash
     snakemake --use-conda --cores $N
     ```
+
+#### Output Files
+
+The pipeline will produce the `.dmnd` database file in the same directory as the given UniCARD.fasta.gz file.
+All other files are saved under `results/{your_project_name}/uniCARD/`.
+Per sample the following files will be saved:
+
+| File                     | Description                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------- |
+| `{sample_ID}.csv`        | csv file of ARGs, see [here](#output-of-unicard_filteringpy) for more information |
+| `{sample_ID}_out.tsv.gz` | gzip compressed DIAMOND output tsv file                                           |
 
 ---
 
