@@ -113,7 +113,7 @@ def write_filtered_ARGs(card_classes, unicard_in, outfile, filter_window):
         # )
         # extract ARO_ID, for variants it's eg 'CARD:3003394_snp_R123S'
         df_bests.insert(
-            3,
+            2,
             "ARO_ID",
             df_top10["target"].map(
                 lambda x: x.split(CARD_PREFIX, 1)[-1].split("_", 1)[0]
