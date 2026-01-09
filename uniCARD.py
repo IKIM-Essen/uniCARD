@@ -231,20 +231,21 @@ def json_to_fasta(json_file, fasta_file, outdir):
                                 f">CARD:{aro_accession} {aro_name} {protein_accession}\n{protein_sequence}\n"
                             )
 
-        # Print some key numbers
+        # Print some key numbers of CARD ARG integration
         print(f"Number of all CARD entries: {all_card_entries}")
-        print(f"Number of variant AROs: {variant_counter}")
-        print(f"Number of homolog AROs: {homolog_counter}")
-
-        print(f"Number of altered sequences written to fasta: {altered_seqs_counter}")
+        print(f"Number of variant entries: {variant_counter}")
+        print(f"Number of homolog entries: {homolog_counter}")
+        
+        # only for variant entries
+        print(f"Number of altered variant sequences written to fasta: {altered_seqs_counter}")
         print(
-            f"Number of AROs with problems during variant constructions: {len(problem_aros)}"
+            f"Number of variant entries for which not all alterations were written: {len(problem_aros)}"
         )
         print(
-            f"{len(non_altered_aros)} AROs without written alterations: {non_altered_aros}"
+            f"Number of variant entries for which no alterations were written: {len(non_altered_aros)}"
         )
         print(
-            f"Number of AROs in uniCARD: {homolog_counter+variant_counter-len(non_altered_aros)}"
+            f"Number of entries retrieved from CARD in UniCARD: {homolog_counter+variant_counter-len(non_altered_aros)}"
         )
 
         log_checkpoint(outdir, "json_to_fasta")
