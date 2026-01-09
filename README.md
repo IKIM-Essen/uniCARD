@@ -38,32 +38,42 @@ For basic usage you will need these two python scripts:
 - `uniCARD_filtering.py`
 
 If you would like to test the functionality of UniCARD after cloning you can follow the steps listed in the [Test case section](#test-case).
+
 If you directly want to build your own UniCARD database and analyse your data start in section [UniCARD database creation](#unicard-database-creation).
+
+
 
 ### Test case
 
 We have build a small test dataset which you can find in the `test/` folder. It contains the CARD v4.0.0 database and a very small subset (200 protein sequences) of the UniRef90 ’2025 03’ as well as a reduced fasta file of protein sequences from a wastwater shotgun metagenomic sample.
+
 **Please be aware that the resulting UniCARD database of this test is not suitable for ARG indentification since it does not cover the entire know protein space.**
+
 To test the functionality of UniCARD's scripts after you have cloned the repository, please run the following commands in your terminal:
 
 1. Check that you have created and activated an environment which matches all requirements (see [Requirements section](#requirements))
-2. Navigate into the uniCARD folder that was created during cloning:
+
+3. Navigate into the uniCARD folder that was created during cloning:
     ```bash
     cd uniCARD
     ```
-3. Build UniCARD test database:
+
+4. Build UniCARD test database:
     ```bash
     python uniCARD.py --card testdata/card.json --uniref testdata/uniref90_reduced.fasta.gz --outdir testdata/unicard_test
     ```
-4. Make DIAMOND database for the UniCARD fasta file:
+    
+5. Make DIAMOND database for the UniCARD fasta file:
     ```bash
     diamond makedb --in testdata/unicard_test/uniCARD.fasta.gz -d testdata/unicard_test/uniCARD
     ```
-5. Run DIAMOND in blastp mode:   
+    
+6. Run DIAMOND in blastp mode:   
     ```bash
     diamond blastp -q testdata/WWDI2431_reduced.faa.gz -d testdata/unicard_test/uniCARD.dmnd -o testdata/WWDI2431_reduced_output.tsv
     ```
-6. Run UniCARDs filtering script for final list of ARGs:
+    
+7. Run UniCARDs filtering script for final list of ARGs:
     ```bash
     python uniCARD_filtering.py --infile testdata/WWDI2431_reduced_output.tsv --card_hierarchy testdata/unicard_test/CARD_hierarchy_v4.0.0.json --outfile testdata/WWDI2431_reduced.csv
     ```
@@ -118,10 +128,12 @@ After creation the UniCARD database can be used for the annotation of ARGs in pr
 
 1. Make DIAMOND database for UniCARD fasta file (More details in [DIAMONDs documentation](https://github.com/bbuchfink/diamond/wiki)):   
    `diamond makedb --in /path/to/uniCARD.fasta.gz -d /path/to/diamond/uniCARD`
-2. Run DIAMOND in blastp mode (More details in [DIAMONDs documentation](https://github.com/bbuchfink/diamond/wiki)):   
+
+3. Run DIAMOND in blastp mode (More details in [DIAMONDs documentation](https://github.com/bbuchfink/diamond/wiki)):   
    Please make sure that the output folder already exists.   
    `diamond blastp -q /path/to/genome/proteins.faa.gz -d /path/to/diamond/uniCARD.dmnd -o /path/to/output.tsv`
-3. Run UniCARDs filtering script for final list of ARGs:
+   
+5. Run UniCARDs filtering script for final list of ARGs:
     ```bash
     python uniCARD_filtering.py --infile /path/to/diamond/output.tsv --card_hierarchy /path/to/CARD_hierarchy_v{card_version}.json --outfile /path/to/output/file.csv
     ```
@@ -144,9 +156,12 @@ query,target,ARO_ID,%identity,length,#mismatches,#gaps,query_start,query_end,tar
 
 Additional information from CARD's hierarchy:
 1. ARO_ID: ARO accession as CARD identifier
-2. classes: semicolon-separated list of all associated antibiotic drug classes, e.g.: `aminocoumarin antibiotic; aminoglycoside antibiotic`
-3. antibiotics: semicolon-separated list of associated antibiotics, e.g.: `amikacin; gentamicin; neomycin`
-4. ARO_name: ARO name of ARG
+   
+3. classes: semicolon-separated list of all associated antibiotic drug classes, e.g.: `aminocoumarin antibiotic; aminoglycoside antibiotic`
+   
+5. antibiotics: semicolon-separated list of associated antibiotics, e.g.: `amikacin; gentamicin; neomycin`
+   
+7. ARO_name: ARO name of ARG
 
 ---
 
