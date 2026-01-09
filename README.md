@@ -14,10 +14,10 @@ A robust and reproducible workflow integrating **CARD** with **UniRef90** throug
 - Python 3.7+
 - Standard Unix command-line utilities (like `gzip`, `sort`, `comm`, `cat`)
 
-Create a UniCARD environment with [Biopython](https://biopython.org/) with [Conda](https://docs.conda.io):
+Create a UniCARD environment with [Biopython](https://biopython.org/), [DIAMOND](https://github.com/bbuchfink/diamond) and [pandas](https://pandas.pydata.org/) installed with [Conda](https://docs.conda.io):
 
 ```bash
-conda create -n unicard biopython
+conda create -n unicard biopython diamond pandas
 conda activate unicard
 ```
 Please make sure that the given dependencies are met.
@@ -26,12 +26,53 @@ Please make sure that the given dependencies are met.
 
 ## Usage
 
-Please obtain a copy of this workflow by [cloning](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) this repository. For basic usage you will need these two python scripts:
+Please obtain a copy of this workflow by [cloning](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) this repository.
+
+```bash
+    git clone https://github.com/IKIM-Essen/uniCARD.git
+```
+
+For basic usage you will need these two python scripts:
 
 - `uniCARD.py`
 - `uniCARD_filtering.py`
 
-### 1. UniCARD database creation
+If you would like to test the functionality of UniCARD after cloning you can follow the steps listed in the [Test case section](#test-case).
+If you directly want to build your own UniCARD database and analyse your data start in section [UniCARD database creation](#unicard-database-creation).
+
+### Test case
+
+We have build a small test dataset which you can find in the `test/` folder. It contains the CARD v4.0.0 database and a very small subset (200 protein sequences) of the UniRef90 ’2025 03’ as well as a reduced fasta file of protein sequences from a wastwater shotgun metagenomic sample.
+**Please be aware that the resulting UniCARD database of this test is not suitable for ARG indentification since it does not cover the entire know protein space.**
+To test the functionality of UniCARD's scripts after you have cloned the repository, please run the following commands in your terminal:
+
+1. Check that you have created and activated an environment which matches all requirements (see [Requirements section](#requirements))
+2. Navigate into the uniCARD folder that was created during cloning:
+    ```bash
+    cd uniCARD
+    ```
+3. Build UniCARD test database:
+    ```bash
+    python uniCARD.py --card testdata/card.json --uniref testdata/uniref90_reduced.fasta.gz --outdir testdata/unicard_test
+    ```
+4. Make DIAMOND database for the UniCARD fasta file:
+    ```bash
+    diamond makedb --in testdata/unicard_test/uniCARD.fasta.gz -d testdata/unicard_test/uniCARD
+    ```
+5. Run DIAMOND in blastp mode:   
+    ```bash
+    diamond blastp -q testdata/WWDI2431_reduced.faa.gz -d testdata/unicard_test/uniCARD.dmnd -o testdata/WWDI2431_reduced_output.tsv
+    ```
+6. Run UniCARDs filtering script for final list of ARGs:
+    ```bash
+    python uniCARD_filtering.py --infile testdata/WWDI2431_reduced_output.tsv --card_hierarchy testdata/unicard_test/CARD_hierarchy_v4.0.0.json --outfile testdata/WWDI2431_reduced.csv
+    ```
+
+**This was just a test run, please make sure to not use the database or ARG results for your data analysis!**
+
+---
+
+### UniCARD database creation
 
 You can create a UniCARD database with your desired CARD and UniRef90 version. Please download the original databases before creating UniCARD (see [download database section](#database-downloads))
 
@@ -71,21 +112,16 @@ If the pipeline is interrupted or gets killed — previously completed steps wil
 
 ---
 
-### 2A. Application of UniCARD for ARG identification
+### Application of UniCARD for ARG identification
 
 After creation the UniCARD database can be used for the annotation of ARGs in protein sequences of isolate or metagenomic genomes with [DIAMOND](https://github.com/bbuchfink/diamond) following these steps:
 
-1. Create and activate an environment with [DIAMOND](https://github.com/bbuchfink/diamond) and [pandas](https://pandas.pydata.org/) installed:
-   ```bash
-    conda create -n unicard_filter diamond pandas
-    conda activate unicard_filter
-    ```
-2. Make DIAMOND database for UniCARD fasta file (More details in [DIAMONDs documentation](https://github.com/bbuchfink/diamond/wiki)):
+1. Make DIAMOND database for UniCARD fasta file (More details in [DIAMONDs documentation](https://github.com/bbuchfink/diamond/wiki)):   
    `diamond makedb --in /path/to/uniCARD.fasta.gz -d /path/to/diamond/uniCARD`
-3. Run DIAMOND in blastp mode (More details in [DIAMONDs documentation](https://github.com/bbuchfink/diamond/wiki)):
-   Please make sure that the output folder already exists.
+2. Run DIAMOND in blastp mode (More details in [DIAMONDs documentation](https://github.com/bbuchfink/diamond/wiki)):   
+   Please make sure that the output folder already exists.   
    `diamond blastp -q /path/to/genome/proteins.faa.gz -d /path/to/diamond/uniCARD.dmnd -o /path/to/output.tsv`
-4. Run UniCARDs filtering script for final list of ARGs:
+3. Run UniCARDs filtering script for final list of ARGs:
     ```bash
     python uniCARD_filtering.py --infile /path/to/diamond/output.tsv --card_hierarchy /path/to/CARD_hierarchy_v{card_version}.json --outfile /path/to/output/file.csv
     ```
@@ -111,40 +147,6 @@ Additional information from CARD's hierarchy:
 2. classes: semicolon-separated list of all associated antibiotic drug classes, e.g.: `aminocoumarin antibiotic; aminoglycoside antibiotic`
 3. antibiotics: semicolon-separated list of associated antibiotics, e.g.: `amikacin; gentamicin; neomycin`
 4. ARO_name: ARO name of ARG
-
----
-
-### 2B. UniCARDs Analysis Snakemake Pipeline
-
-Instead of manually completing the steps outlined under [2A.](#2a-application-of-unicard-for-arg-identification) you can also execute the [Snakemake](https://snakemake.github.io/) workflow integrated in this repository.
-1. Create and activate snakemake environment
-   ```bash
-    conda create -c conda-forge -c bioconda -n snakemake snakemake
-    conda activate snakemake
-    ```
-2. Configure workflow in `config/config.yaml`
-    a. Specify a project name
-    c. Specify the paths to your UniCARD database files
-3. Specify samples in `config/pep/samples.csv`:
-    a. Sample ID and a path to a gzipped file with protein sequences are required.
-        `sample1,/path/to/proteins/sample1_proteins.faa.gz`
-4. Execute the workflow
-    a. To test the workflow you can start with a dry run by adding `--dry-run`
-    b. Please specify the number of cores $N to use
-    ```bash
-    snakemake --use-conda --cores $N
-    ```
-
-#### Output Files
-
-The pipeline will produce the `.dmnd` database file in the same directory as the given UniCARD.fasta.gz file.
-All other files are saved under `results/{your_project_name}/uniCARD/`.
-Per sample the following files will be saved:
-
-| File                     | Description                                                                       |
-| ------------------------ | --------------------------------------------------------------------------------- |
-| `{sample_ID}.csv`        | csv file of ARGs, see [here](#output-of-unicard_filteringpy) for more information |
-| `{sample_ID}_out.tsv.gz` | gzip compressed DIAMOND output tsv file                                           |
 
 ---
 
