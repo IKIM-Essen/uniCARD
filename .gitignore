@@ -8,3 +8,7 @@
 !testdata/card.json
 !testdata/WWDI2431_reduced.faa.gz
 !testdata/uniref90_reduced.fasta.gz
+!paper_analysis/
+!paper_analysis/*
+!paper_analysis/analysis_results/
+!paper_analysis/analysis_results/*
