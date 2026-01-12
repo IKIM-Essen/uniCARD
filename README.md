@@ -11,13 +11,13 @@ A robust and reproducible workflow integrating **CARD** with **UniRef90** throug
 
 ## Requirements
 
-- Python 3.7+
+- Python 3.10+
 - Standard Unix command-line utilities (like `gzip`, `sort`, `comm`, `cat`)
 
 Create a UniCARD environment with [Biopython](https://biopython.org/), [DIAMOND](https://github.com/bbuchfink/diamond) and [pandas](https://pandas.pydata.org/) installed with [Conda](https://docs.conda.io):
 
 ```bash
-conda create -n unicard biopython diamond pandas
+conda create -n unicard -c conda-forge -c bioconda biopython diamond pandas
 conda activate unicard
 ```
 Please make sure that the given dependencies are met.
