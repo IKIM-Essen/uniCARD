@@ -1,5 +1,5 @@
-sample,#betaLactam_ARGs_UniCARD,#betaLactam_ARGs_UniCARD_expected,#betaLactam_ARGs_DeepARG_specific,#betaLactam_ARGs_DeepARG
-WWDI2431,152,147,48,424
-WWDI2465,171,165,45,599
-WWKL2409,118,114,45,365
-WWKL2431,170,164,70,467
+sample,#betaLactam_ARGs_UniCARD,#betaLactam_ARGs_DeepARG_specific,#betaLactam_ARGs_DeepARG
+WWDI2431,152,48,424
+WWDI2465,171,45,599
+WWKL2409,118,45,365
+WWKL2431,170,70,467

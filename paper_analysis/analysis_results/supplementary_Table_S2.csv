@@ -1,0 +1,26 @@
+sample,contig,contig_length,species,UniCARD_ARG,UniCARD_drug_class,DeepARG_ARG,DeepARG_category
+WWDI2431,k141_545668,1614,Pseudomonas aeruginosa,AAC(3)-Ia,aminoglycoside,AAC(3)-I,aminoglycoside
+WWDI2431,k141_712822,715,Pseudomonas aeruginosa,aadA7,aminoglycoside
+WWDI2431,k141_755539,458,Pseudomonas aeruginosa,PAU-1,carbapenem; cephalosporin
+WWDI2431,k141_950630,703,Pseudomonas aeruginosa,LCR-1,cephalosporin; penicillin beta-lactam
+WWDI2431,k141_980034,3530,Pseudomonas aeruginosa,LCR-1,cephalosporin; penicillin beta-lactam
+WWDI2465,k141_1457194,1162,Pseudomonas aeruginosa,aadA7,aminoglycoside,aadA,aminoglycoside
+WWDI2465,k141_460602,1791,Pseudomonas aeruginosa,aadA6,aminoglycoside,aadA,aminoglycoside
+WWDI2465,k141_875392,1022,Pseudomonas aeruginosa,AAC(3)-Ia,aminoglycoside,AAC(3)-I,aminoglycoside
+WWDI2465,k141_300717,881,Pseudomonas aeruginosa,OXA-46,penicillin beta-lactam,OXA-46,beta-lactam
+WWDI2465,k141_248405,812,Pseudomonas aeruginosa,OXA-5,penicillin beta-lactam
+WWDI2465,k141_867641,566,Pseudomonas aeruginosa,OXA-5,penicillin beta-lactam
+WWDI2465,k141_1222843,554,Pseudomonas aeruginosa,OXA-119,penicillin beta-lactam
+WWDI2465,k141_991140,436,Pseudomonas aeruginosa,OXA-119,penicillin beta-lactam
+WWDI2465,k141_1647163,6867,Pseudomonas aeruginosa,LCR-1,cephalosporin; penicillin beta-lactam
+WWKL2409,k141_1367752,1920,Pseudomonas aeruginosa,AAC(3)-Ia,aminoglycoside,AAC(3)-I,aminoglycoside
+WWKL2409,k141_994428,980,Pseudomonas aeruginosa,aadA7,aminoglycoside,aadA,aminoglycoside
+WWKL2409,k141_100321,2409,Pseudomonas aeruginosa,PAU-1,carbapenem; cephalosporin
+WWKL2409,k141_224256,683,Pseudomonas aeruginosa,OXA-205,penicillin beta-lactam
+WWKL2409,k141_558634,840,Pseudomonas aeruginosa,OXA-205,penicillin beta-lactam
+WWKL2409,k141_62394,573,Pseudomonas aeruginosa,OXA-45,penicillin beta-lactam
+WWKL2409,k141_629715,1266,Pseudomonas aeruginosa,LCR-1,cephalosporin; penicillin beta-lactam
+WWKL2431,k141_377788,1341,Pseudomonas aeruginosa,AAC(3)-Ia,aminoglycoside,AAC(3)-I,aminoglycoside
+WWKL2431,k141_1346155,1005,Pseudomonas aeruginosa,OXA-5,penicillin beta-lactam,OXA-5,beta-lactam
+WWKL2431,k141_551387,2749,Pseudomonas aeruginosa,PAU-1,carbapenem; cephalosporin
+WWKL2431,k141_952515,304,Pseudomonas aeruginosa,OXA-779,penicillin beta-lactam
