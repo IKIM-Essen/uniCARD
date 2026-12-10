@@ -235,9 +235,11 @@ def json_to_fasta(json_file, fasta_file, outdir):
         print(f"Number of all CARD entries: {all_card_entries}")
         print(f"Number of variant entries: {variant_counter}")
         print(f"Number of homolog entries: {homolog_counter}")
-        
+
         # only for variant entries
-        print(f"Number of altered variant sequences written to fasta: {altered_seqs_counter}")
+        print(
+            f"Number of altered variant sequences written to fasta: {altered_seqs_counter}"
+        )
         print(
             f"Number of variant entries for which not all alterations were written: {len(problem_aros)}"
         )
@@ -309,6 +311,16 @@ def write_card_hierarchy(card_json, outdir):
             output_per_aro["antibiotics"] = antibiotics_str
 
             output_per_aro["ARO_name"] = model_data.get("ARO_name")
+
+            # Collect AMR gene families from CARD categories
+            amr_gene_families = {
+                cat_data["category_aro_name"]
+                for cat_data in categories.values()
+                if cat_data.get("category_aro_class_name") == "AMR Gene Family"
+            }
+
+            # Sort alphabetically and join into a single string
+            output_per_aro["AMRGeneFamily"] = "; ".join(sorted(amr_gene_families))
 
             # Save to output dict
             if aro_accession:
